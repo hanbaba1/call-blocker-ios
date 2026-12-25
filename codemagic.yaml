@@ -1,0 +1,33 @@
+workflows:
+  ios-ipa:
+    name: CallBlocker IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Generate app icon
+        script: swift Tools/make_icon.swift CallBlocker/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate project
+        script: xcodegen generate
+      - name: Build and package CallBlocker IPA
+        script: |
+          set -e
+          xcodebuild -project CallBlocker.xcodeproj -scheme CallBlocker \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/CallBlocker.app" Payload/
+          ls -R Payload/CallBlocker.app/PlugIns
+          zip -r CallBlocker.ipa Payload
+          rm -rf Payload
+          ls -lh CallBlocker.ipa
+    artifacts:
+      - CallBlocker.ipa

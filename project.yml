@@ -13,6 +13,8 @@ targets:
     dependencies:
       - target: CallDirectoryExtension
         embed: true
+      - target: MessageFilterExtension
+        embed: true
     info:
       path: CallBlocker/Info.plist
       properties:
@@ -28,8 +30,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.callblocker
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.1"
+        CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -58,8 +60,38 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.callblocker.calldirectory
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.1"
+        CURRENT_PROJECT_VERSION: "2"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+  MessageFilterExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - MessageFilterExtension
+      - Shared
+      - path: CallBlocker/numbers.json
+        buildPhase: resources
+    info:
+      path: MessageFilterExtension/Info.plist
+      properties:
+        CFBundleDisplayName: 免打扰短信过滤
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessageFilterExtension
+    entitlements:
+      path: MessageFilterExtension/MessageFilterExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.hanzhenghang.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.callblocker.messagefilter
+        MARKETING_VERSION: "1.0.1"
+        CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         SKIP_INSTALL: YES

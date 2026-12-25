@@ -33,15 +33,15 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling {
         let response = ILMessageFilterQueryResponse()
         switch verdict {
         case .allow:
-            response.filterAction = .allow
+            response.action = .allow
         case .junk:
-            response.filterAction = .junk
+            response.action = .junk
         case .promotion:
-            response.filterAction = .promotion
-            response.filterSubAction = .promotionalOffers
+            response.action = .promotion
+            response.subAction = .promotionalOffers
         case .transaction:
-            response.filterAction = .transaction
-            response.filterSubAction = .transactionalOrders
+            response.action = .transaction
+            response.subAction = .transactionalOrders
         }
         completion(response)
     }

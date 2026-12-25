@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class Store: ObservableObject {
     @Published var entries: [Shared.Entry] = []
+    @Published var ranges: [Shared.NumberRange] = []
     @Published var extensionEnabled: Bool? = nil
     @Published var statusMessage: String = ""
     @Published var libraryVersion: String = ""
@@ -12,9 +13,22 @@ final class Store: ObservableObject {
 
     init() {
         entries = Shared.load()
+        ranges = Shared.loadRanges()
         libraryVersion = Shared.defaults.string(forKey: Shared.Key.libraryVersion) ?? ""
         refreshExtensionStatus()
+        // 旧版升级上来还没有号段时，自动启用内置号段并同步一次，
+        // 不用用户再点导入；已有名单原样保留。
+        if ranges.isEmpty, let file = Library.bundled() {
+            let bundledRanges = Library.ranges(from: file)
+            if !bundledRanges.isEmpty {
+                ranges = bundledRanges
+                Shared.saveRanges(ranges)
+                persistAndSync(message: "已启用 \(ranges.count) 个骚扰号段拦截。")
+            }
+        }
     }
+
+    var rangesExpandedCount: Int { ranges.reduce(0) { $0 + $1.expandedCount } }
 
     var blocking: [Shared.Entry] { entries.filter { $0.action == .block } }
     var identifying: [Shared.Entry] { entries.filter { $0.action == .identify } }
@@ -78,7 +92,7 @@ final class Store: ObservableObject {
             statusMessage = "内置号码库读取失败。"
             return
         }
-        merge(Library.entries(from: file), version: file.version)
+        merge(Library.entries(from: file), ranges: Library.ranges(from: file), version: file.version)
     }
 
     func updateLibrary() {
@@ -87,7 +101,7 @@ final class Store: ObservableObject {
             do {
                 let (data, _) = try await URLSession.shared.data(from: Library.updateURL)
                 let file = try JSONDecoder().decode(Library.File.self, from: data)
-                merge(Library.entries(from: file), version: file.version)
+                merge(Library.entries(from: file), ranges: Library.ranges(from: file), version: file.version)
             } catch {
                 statusMessage = "更新号码库失败：\(error.localizedDescription)。内置库仍可正常用。"
             }
@@ -95,7 +109,7 @@ final class Store: ObservableObject {
         }
     }
 
-    private func merge(_ library: [Shared.Entry], version: String) {
+    private func merge(_ library: [Shared.Entry], ranges newRanges: [Shared.NumberRange], version: String) {
         // 用户自己加的拦截条目优先，不被号码库覆盖
         let userNumbers = Set(blocking.map(\.number))
         var merged = entries.filter { $0.action == .block }
@@ -103,8 +117,11 @@ final class Store: ObservableObject {
             merged.append(item)
         }
         entries = merged
+        // 号段单独存储，不展开进 entries，免得列表卡死；扩展加载时再展开。
+        ranges = newRanges
+        Shared.saveRanges(ranges)
         libraryVersion = version
         Shared.defaults.set(version, forKey: Shared.Key.libraryVersion)
-        persistAndSync(message: "号码库已导入 \(library.count) 条标记（版本 \(version)），来电会显示标签。")
+        persistAndSync(message: "号码库已导入 \(library.count) 条（版本 \(version)），含 \(ranges.count) 个骚扰号段、展开约 \(rangesExpandedCount) 个号码直接拦截。")
     }
 }

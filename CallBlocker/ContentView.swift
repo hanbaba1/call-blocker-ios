@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var newLabel = "疑似广告"
     @State private var newAction: Shared.Action = .block
     @State private var showInvalid = false
+    @State private var showSMSRules = false
     @Environment(\.scenePhase) private var scenePhase
 
     private let labels = ["疑似广告", "推销", "诈骗", "骚扰", "房产中介", "贷款理财"]
@@ -17,6 +18,7 @@ struct ContentView: View {
                 statusSection
                 addSection
                 librarySection
+                smsSection
                 if !store.blocking.isEmpty {
                     Section("拦截名单（\(store.blocking.count)）") {
                         ForEach(store.blocking) { entry in
@@ -118,6 +120,23 @@ struct ContentView: View {
                 }
                 .font(.footnote)
             }
+            if !store.ranges.isEmpty {
+                Text("骚扰号段拦截（\(store.ranges.count) 段，展开约 \(store.rangesExpandedCount) 个号码）")
+                    .font(.footnote)
+                    .fontWeight(.semibold)
+                ForEach(store.ranges) { range in
+                    HStack {
+                        Text(range.label)
+                        Spacer()
+                        Text("约 \(range.expandedCount) 个 · 直接拦截")
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.footnote)
+                }
+                Text("这些是实测打来过的中国座机骚扰号段（区号+号段前几位），整段换尾号也打不进来。整个区号、全国座机没法全拦：苹果条目有上限，也会误拦正常电话；想拦所有陌生来电，用下面的「静音未知来电」。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             Button("一键导入内置号码库") { store.importBundledLibrary() }
             Button(store.updating ? "正在更新…" : "更新号码库") { store.updateLibrary() }
                 .disabled(store.updating)
@@ -140,6 +159,38 @@ struct ContentView: View {
         return counts.sorted { $0.value > $1.value }
     }
 
+    private var smsSection: some View {
+        Section("短信过滤") {
+            Text("陌生人发的广告、推销、诈骗短信自动分到「垃圾信息」，营销短信进「推广信息」，不响不提醒；验证码、取件码优先放行。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Text("开启方法：设置 → 信息 → 未知与垃圾信息 → 打开「免打扰」。只过滤陌生发件人，通讯录里的人和你回复过的号码苹果不让过滤，这是系统规矩。过滤在手机本地离线完成，不联网、不保存短信内容。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button("打开系统设置") { openSettings() }
+            Toggle("查看过滤关键词", isOn: $showSMSRules)
+                .font(.footnote)
+            if showSMSRules {
+                keywordRow("优先放行（验证码等）", MessageFilterRules.allowKeywords)
+                keywordRow("进垃圾信息（诈骗广告）", MessageFilterRules.junkKeywords)
+                keywordRow("进推广信息（营销）", MessageFilterRules.promotionKeywords)
+                keywordRow("进交易信息（订单物流）", MessageFilterRules.transactionKeywords)
+                Text("另外，发件人是拦截名单里的号码或落在上面骚扰号段内，短信也直接进垃圾信息。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func keywordRow(_ title: String, _ keywords: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.footnote).fontWeight(.semibold)
+            Text(keywords.joined(separator: "、"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var silenceSection: some View {
         Section("拦所有陌生号码") {
             Text("这个 App 按名单逐个号码拦截/标记，没法拦下所有陌生号码。想让通讯录和最近联系之外的来电都不响，用系统自带的「静音未知来电」：设置 → 电话 → 静音未知来电，打开即可。快递、外卖的陌生号也会被静音，重要电话记得存通讯录。")
@@ -151,7 +202,7 @@ struct ContentView: View {
 
     private var limitsSection: some View {
         Section("说明") {
-            Text("苹果的来电拦截只能逐个号码添加，没有号段/通配符拦截，条目数量也有系统上限。所以 400/95 这类号段没法整段拦下，号码库里是公开号段内的具体号码标记；接到骚扰电话后把号码加进拦截名单，下次就打不进来了。")
+            Text("苹果的来电拦截只能逐个号码添加，没有通配符，条目数量也有系统上限。上面的骚扰号段是把实测号段展开成单个号码成批拦截的；整个区号或全国座机全拦做不到，也会误拦正常电话。接到新的骚扰电话，把号码加进拦截名单或截图发来加号段，下次就打不进来了。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

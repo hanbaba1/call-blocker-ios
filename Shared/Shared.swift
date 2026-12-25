@@ -57,7 +57,29 @@ enum Shared {
 
     enum Key {
         static let entries = "callblock.entries.v1"
+        static let ranges = "callblock.ranges.v1"
         static let libraryVersion = "callblock.libraryVersion"
+    }
+
+    /// 号段拦截：prefix 为带国家码的纯数字前缀，展开到 totalDigits 位。
+    /// 只存号段定义（十来条），展开在扩展加载时做，不进 entries 列表。
+    struct NumberRange: Codable, Identifiable, Equatable {
+        var prefix: String
+        var totalDigits: Int
+        var label: String
+        var region: String?
+        var id: String { prefix + "-" + String(totalDigits) }
+        /// 展开后的号码个数，如尾 4 位 = 10000
+        var expandedCount: Int {
+            let suffix = totalDigits - prefix.count
+            guard (0...6).contains(suffix) else { return 0 }
+            var n = 1
+            for _ in 0..<suffix { n *= 10 }
+            return n
+        }
+        var isValid: Bool {
+            !prefix.isEmpty && prefix.allSatisfy { $0.isNumber } && expandedCount > 0
+        }
     }
 
     enum Action: String, Codable {
@@ -96,6 +118,28 @@ enum Shared {
         if let data = defaults.data(forKey: Key.entries),
            let entries = try? JSONDecoder().decode([Entry].self, from: data) {
             return entries
+        }
+        return []
+    }
+
+    static func saveRanges(_ ranges: [NumberRange]) {
+        if let data = try? JSONEncoder().encode(ranges) {
+            defaults.set(data, forKey: Key.ranges)
+            if let file = containerURL?.appendingPathComponent("ranges.json") {
+                try? data.write(to: file, options: .atomic)
+            }
+        }
+    }
+
+    static func loadRanges() -> [NumberRange] {
+        if let file = containerURL?.appendingPathComponent("ranges.json"),
+           let data = try? Data(contentsOf: file),
+           let ranges = try? JSONDecoder().decode([NumberRange].self, from: data) {
+            return ranges.filter { $0.isValid }
+        }
+        if let data = defaults.data(forKey: Key.ranges),
+           let ranges = try? JSONDecoder().decode([NumberRange].self, from: data) {
+            return ranges.filter { $0.isValid }
         }
         return []
     }

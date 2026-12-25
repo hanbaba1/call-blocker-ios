@@ -1,6 +1,6 @@
 {
- "source": "中国：工信部95号段规划+公开企业客服号；全球：MalwareWorld公开聚合举报库精选+Oros42/phone-blacklist(Unlicense)",
- "version": "2026-12-25.3",
+ "source": "中国：工信部95号段规划+公开企业客服号；全球：MalwareWorld公开聚合举报库精选+Oros42/phone-blacklist(Unlicense)；中国座机骚扰号段为实测来电号段成批展开拦截",
+ "version": "2026-12-25.5",
  "entries": [
   {
    "number": "8611183",
@@ -24985,6 +24985,68 @@
    "label": "疑似金融推销/骚扰",
    "region": "中国大陆 +86",
    "action": "block"
+  }
+ ],
+ "ranges": [
+  {
+   "prefix": "868983101",
+   "totalDigits": 13,
+   "label": "0898-3101 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "868983105",
+   "totalDigits": 13,
+   "label": "0898-3105 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "86556543",
+   "totalDigits": 12,
+   "label": "0556-543 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "86556594",
+   "totalDigits": 12,
+   "label": "0556-594 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "865128361",
+   "totalDigits": 13,
+   "label": "0512-8361 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "86256984",
+   "totalDigits": 12,
+   "label": "025-6984 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "86203968",
+   "totalDigits": 12,
+   "label": "020-3968 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "86203259",
+   "totalDigits": 12,
+   "label": "020-3259 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "865108800",
+   "totalDigits": 13,
+   "label": "0510-8800 骚扰号段",
+   "region": "中国大陆 +86"
+  },
+  {
+   "prefix": "868512318",
+   "totalDigits": 13,
+   "label": "0851-2318 骚扰号段",
+   "region": "中国大陆 +86"
   }
  ]
 }

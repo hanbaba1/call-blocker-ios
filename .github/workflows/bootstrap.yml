@@ -1,0 +1,39 @@
+name: Bootstrap source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive and commit files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /tmp/src
+          unzip -q call-blocker-ios-source.zip -d /tmp/src
+          find /tmp/src -name __MACOSX -type d -prune -exec rm -rf {} +
+          find /tmp/src -name .DS_Store -delete
+          src=/tmp/src
+          if [ ! -f "$src/project.yml" ]; then
+            inner=$(find "$src" -maxdepth 3 -name project.yml -print -quit)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          echo "Source root: $src"
+          cp -a "$src"/. .
+          rm -f call-blocker-ios-source.zip .github/workflows/bootstrap.yml
+          find . -path ./.git -prune -o -type f -print | sort
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add iOS app source"
+          git push
+          sleep 5
+          gh workflow run build.yml --ref main || echo "build.yml could not be dispatched (may lack workflow_dispatch)"

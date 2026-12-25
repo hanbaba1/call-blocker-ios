@@ -13,6 +13,7 @@ enum Library {
         var number: String
         var label: String
         var region: String?
+        var action: String?
     }
 
     static let updateURL = URL(string: "https://raw.githubusercontent.com/hanbaba1/call-blocker-ios/main/numbers.json")!
@@ -29,7 +30,8 @@ enum Library {
         file.entries.compactMap { item in
             let digits = item.number.filter { $0.isNumber }
             guard (5...15).contains(digits.count) else { return nil }
-            return Shared.Entry(number: digits, label: item.label, action: .identify)
+            return Shared.Entry(number: digits, label: item.label,
+                                action: item.action == "block" ? .block : .identify)
         }
     }
 }

@@ -1,6 +1,6 @@
 {
  "source": "中国：工信部95号段规划+公开企业客服号；全球：MalwareWorld公开聚合举报库精选+Oros42/phone-blacklist(Unlicense)",
- "version": "2026-12-25",
+ "version": "2026-12-25.3",
  "entries": [
   {
    "number": "8611183",
@@ -4686,6 +4686,12 @@
    "number": "553293618",
    "label": "全球公开举报·骚扰/诈骗",
    "region": "其他国家/地区"
+  },
+  {
+   "number": "8657110001",
+   "label": "疑似冒充电信/电视推销",
+   "region": "中国大陆 +86",
+   "action": "block"
   },
   {
    "number": "18002000047",
@@ -24888,6 +24894,42 @@
    "region": "其他国家/地区"
   },
   {
+   "number": "862032593247",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "862039687415",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "862569841760",
+   "label": "疑似营销推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "865565437198",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "865565439085",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "865565943225",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
    "number": "867668452820",
    "label": "全球公开举报·骚扰/诈骗",
    "region": "其他国家/地区"
@@ -24901,6 +24943,48 @@
    "number": "919560479257",
    "label": "全球公开举报·骚扰/诈骗",
    "region": "其他国家/地区"
+  },
+  {
+   "number": "8651088004956",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8651283610551",
+   "label": "疑似催收/推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8685123182592",
+   "label": "疑似骚扰推销",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8689831017146",
+   "label": "疑似金融推销/骚扰",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8689831019260",
+   "label": "疑似金融推销/骚扰",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8689831019339",
+   "label": "疑似金融推销/骚扰",
+   "region": "中国大陆 +86",
+   "action": "block"
+  },
+  {
+   "number": "8689831057896",
+   "label": "疑似金融推销/骚扰",
+   "region": "中国大陆 +86",
+   "action": "block"
   }
  ]
 }

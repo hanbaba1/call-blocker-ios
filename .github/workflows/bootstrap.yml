@@ -1,0 +1,35 @@
+name: Bootstrap update
+on:
+  push:
+    branches: [update-20261225]
+    paths: ['.github/workflows/bootstrap.yml']
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply updated files from archive
+        run: |
+          set -e
+          mkdir -p /tmp/src
+          unzip -q call-blocker-ios-source.zip -d /tmp/src
+          find /tmp/src -name __MACOSX -type d -prune -exec rm -rf {} +
+          src=/tmp/src
+          if [ ! -f "$src/project.yml" ]; then
+            inner=$(find "$src" -maxdepth 3 -name project.yml -print -quit)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          cp "$src/numbers.json" numbers.json
+          cp "$src/CallBlocker/numbers.json" CallBlocker/numbers.json
+          cp "$src/Shared/Library.swift" Shared/Library.swift
+          grep -m1 '2026-12-25.3' numbers.json
+          grep -m1 '2026-12-25.3' CallBlocker/numbers.json
+          rm -f call-blocker-ios-source.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add numbers.json CallBlocker/numbers.json Shared/Library.swift call-blocker-ios-source.zip
+          git status --short
+          git commit -m "Update numbers library to 2026-12-25.3"
+          git push origin HEAD:update-20261225
